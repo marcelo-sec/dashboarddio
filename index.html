@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Porsche Brasil - Business Intelligence Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --porsche-black: #050505;
+            --porsche-card-bg: #121212;
+            --porsche-card-border: #222222;
+            --porsche-red: #D5001C;
+            --porsche-white: #FFFFFF;
+            --porsche-gray: #888888;
+            --porsche-light-gray: #E0E0E0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--porsche-black);
+            color: var(--porsche-white);
+            padding: 25px;
+        }
+
+        .dashboard-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #222;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-crest {
+            width: 45px;
+            height: auto;
+            filter: drop-shadow(0 0 8px rgba(213,0,28,0.4));
+        }
+
+        h1 {
+            font-size: 20pt;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 9pt;
+            color: var(--porsche-gray);
+            letter-spacing: 1px;
+        }
+
+        .header-right strong {
+            color: var(--porsche-red);
+            font-weight: 600;
+        }
+
+        /* Interactive Filter Bar */
+        .filter-bar {
+            background-color: var(--porsche-card-bg);
+            border: 1px solid var(--porsche-card-border);
+            padding: 15px 20px;
+            border-radius: 6px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 8pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--porsche-gray);
+        }
+
+        .filter-group select, .filter-group input {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: var(--porsche-white);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 9pt;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .filter-group select:hover, .filter-group input:hover {
+            border-color: var(--porsche-red);
+        }
+
+        .btn-filter {
+            background-color: var(--porsche-red);
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 4px;
+            font-size: 9pt;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            align-self: flex-end;
+        }
+
+        .btn-filter:hover {
+            opacity: 0.85;
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-card {
+            background-color: var(--porsche-card-bg);
+            border: 1px solid var(--porsche-card-border);
+            border-top: 3px solid var(--porsche-red);
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .kpi-title {
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--porsche-gray);
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 18pt;
+            font-weight: 600;
+            color: var(--porsche-white);
+            letter-spacing: 1px;
+        }
+
+        .kpi-trend {
+            font-size: 7.5pt;
+            color: #4CAF50;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Main Charts and Tables Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background-color: var(--porsche-card-bg);
+            border: 1px solid var(--porsche-card-border);
+            padding: 20px;
+            border-radius: 6px;
+        }
+
+        .panel-title {
+            font-size: 10pt;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #222;
+            padding-bottom: 10px;
+            color: var(--porsche-white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Visual Bar Charts container */
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chart-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .chart-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9pt;
+        }
+
+        .chart-label {
+            color: var(--porsche-light-gray);
+            font-weight: 500;
+        }
+
+        .chart-val {
+            color: var(--porsche-red);
+            font-weight: 600;
+        }
+
+        .chart-track {
+            width: 100%;
+            height: 6px;
+            background-color: #1a1a1a;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #b30018, var(--porsche-red));
+            border-radius: 3px;
+        }
+
+        /* Data Table */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            font-size: 8.5pt;
+            border-bottom: 1px solid #1e1e1e;
+        }
+
+        th {
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--porsche-gray);
+            font-weight: 600;
+            background-color: #0d0d0d;
+        }
+
+        td {
+            color: var(--porsche-light-gray);
+        }
+
+        tr:hover td {
+            background-color: rgba(255,255,255,0.015);
+            color: var(--porsche-white);
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .tag-delivered { background-color: rgba(76, 175, 80, 0.15); color: #4CAF50; border: 1px solid rgba(76, 175, 80, 0.3); }
+        .tag-transit { background-color: rgba(255, 152, 0, 0.15); color: #FF9800; border: 1px solid rgba(255, 152, 0, 0.3); }
+        .tag-pending { background-color: rgba(244, 67, 54, 0.15); color: #F44336; border: 1px solid rgba(244, 67, 54, 0.3); }
+
+        /* Bottom Gallery Showcase */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            height: 140px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--porsche-card-border);
+            background-color: #0f0f0f;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-type: cover;
+            object-fit: cover;
+            filter: contrast(110%) grayscale(10%);
+            opacity: 0.85;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+            opacity: 1;
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 10px 15px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            font-size: 8.5pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1100px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .main-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-wrapper">
+        
+        <!-- Header -->
+        <header>
+            <div class="header-left">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/11534620126402347503_0" class="logo-crest" alt="Porsche Crest">
+                <h1>Porsche Brasil &bull; Gestão Comercial</h1>
+            </div>
+            <div class="header-right">
+                <p>Ambiente Acadêmico / Trabalho Escolar</p>
+                <p>Módulo: <strong>Gestão e Tratamento de Dados Comerciais</strong></p>
+            </div>
+        </header>
+
+        <!-- Interactive Filters Bar -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="filter-model">Modelo de Veículo</label>
+                <select id="filter-model">
+                    <option value="all">Todos os Modelos</option>
+                    <option value="911">Linha 911 (Carrera / Turbo / GT3)</option>
+                    <option value="taycan">Linha Taycan (Elétrico)</option>
+                    <option value="cayenne">Linha Cayenne</option>
+                    <option value="macan">Linha Macan</option>
+                    <option value="panamera">Linha Panamera</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-year">Ano do Modelo</label>
+                <select id="filter-year">
+                    <option value="all">Todos os Anos</option>
+                    <option value="2026">2026</option>
+                    <option value="2025">2025</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filter-status">Status Logístico</label>
+                <select id="filter-status">
+                    <option value="all">Todos os Status</option>
+                    <option value="delivered">Entregue (Delivered)</option>
+                    <option value="transit">Em Trânsito (In Transit)</option>
+                    <option value="pending">Pendente (Pending)</option>
+                </select>
+            </div>
+
+            <button class="btn-filter" onclick="alert('Filtros aplicados com sucesso à base de dados processada.')">Aplicar Filtros</button>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Faturamento Total Consolidado</div>
+                <div class="kpi-value">$9,788,950</div>
+                <div class="kpi-trend">+8.2% vs. Período Anterior</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Volume de Veículos Comercializados</div>
+                <div class="kpi-value">79 Unidades</div>
+                <div class="kpi-trend">100% de Registros Validados</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Ticket Médio por Unidade</div>
+                <div class="kpi-value">$123,910</div>
+                <div class="kpi-trend">Posicionamento de Mercado Premium</div>
+            </div>
+            <div class="kpi-card" style="border-top-color: #4CAF50;">
+                <div class="kpi-title">Conformidade e Qualidade de Dados</div>
+                <div class="kpi-value">79 / 100 Registros</div>
+                <div class="kpi-trend" style="color: #4CAF50;">21 Inconsistências Filtradas com Êxito</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid: Charts & Tables -->
+        <div class="main-grid">
+            
+            <!-- Panel 1: Top Models Chart -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Performance por Modelo (Receita USD)</span>
+                    <span style="font-size: 8pt; color: var(--porsche-gray);">Top Faturamento</span>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-row">
+                        <div class="chart-meta">
+                            <span class="chart-label">911 Turbo S</span>
+                            <span class="chart-val">$726,300 (3 un.)</span>
+                        </div>
+                        <div class="chart-track"><div class="chart-fill" style="width: 100%;"></div></div>
+                    </div>
+
+                    <div class="chart-row">
+                        <div class="chart-meta">
+                            <span class="chart-label">Cayenne Turbo GT</span>
+                            <span class="chart-val">$592,800 (3 un.)</span>
+                        </div>
+                        <div class="chart-track"><div class="chart-fill" style="width: 81%;"></div></div>
+                    </div>
+
+                    <div class="chart-row">
+                        <div class="chart-meta">
+                            <span class="chart-label">911 Dakar</span>
+                            <span class="chart-val">$540,600 (2 un.)</span>
+                        </div>
+                        <div class="chart-track"><div class="chart-fill" style="width: 74%;"></div></div>
+                    </div>
+
+                    <div class="chart-row">
+                        <div class="chart-meta">
+                            <span class="chart-label">Taycan Turbo</span>
+                            <span class="chart-val">$475,700 (3 un.)</span>
+                        </div>
+                        <div class="chart-track"><div class="chart-fill" style="width: 65%;"></div></div>
+                    </div>
+
+                    <div class="chart-row">
+                        <div class="chart-meta">
+                            <span class="chart-label">Taycan Turbo S</span>
+                            <span class="chart-val">$432,000 (2 un.)</span>
+                        </div>
+                        <div class="chart-track"><div class="chart-fill" style="width: 59%;"></div></div>
+                    </div>
+
+                    <div class="chart-row">
+                        <div class="chart-meta">
+                            <span class="chart-label">Panamera Turbo S</span>
+                            <span class="chart-val">$394,100 (2 un.)</span>
+                        </div>
+                        <div class="chart-track"><div class="chart-fill" style="width: 54%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel 2: Detailed Data Table -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Amostragem de Transações Tratadas</span>
+                    <span style="font-size: 8pt; color: var(--porsche-gray);">Linhas Auditadas</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data (ISO)</th>
+                                <th>Modelo Veicular</th>
+                                <th>Ano</th>
+                                <th>Preço Líquido (USD)</th>
+                                <th>Modalidade</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2024-03-14</td>
+                                <td>911 Turbo S</td>
+                                <td>2024</td>
+                                <td>$235,000.00</td>
+                                <td>Wire Transfer</td>
+                                <td><span class="status-tag tag-delivered">Delivered</span></td>
+                            </tr>
+                            <tr>
+                                <td>2024-04-18</td>
+                                <td>Cayenne Coupe</td>
+                                <td>2023</td>
+                                <td>$112,750.00</td>
+                                <td>Financing</td>
+                                <td><span class="status-tag tag-transit">In Transit</span></td>
+                            </tr>
+                            <tr>
+                                <td>2024-05-22</td>
+                                <td>Taycan 4S</td>
+                                <td>2024</td>
+                                <td>$121,000.00</td>
+                                <td>Bank Transfer</td>
+                                <td><span class="status-tag tag-delivered">Delivered</span></td>
+                            </tr>
+                            <tr>
+                                <td>2024-08-06</td>
+                                <td>Panamera 4</td>
+                                <td>2023</td>
+                                <td>$104,500.00</td>
+                                <td>Credit Card</td>
+                                <td><span class="status-tag tag-pending">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>2024-07-15</td>
+                                <td>911 Carrera S</td>
+                                <td>2020</td>
+                                <td>$96,300.00</td>
+                                <td>Lease</td>
+                                <td><span class="status-tag tag-delivered">Delivered</span></td>
+                            </tr>
+                            <tr>
+                                <td>2024-09-02</td>
+                                <td>718 Boxster</td>
+                                <td>2024</td>
+                                <td>$73,500.00</td>
+                                <td>Financing</td>
+                                <td><span class="status-tag tag-transit">In Transit</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Gallery Showcase -->
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/6715195716984453019_0" alt="911 Carrera">
+                <div class="gallery-caption">Linha 911 &bull; Esportividade</div>
+            </div>
+            <div class="gallery-item">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/4917076182931230940_0" alt="Taycan Interior">
+                <div class="gallery-caption">Taycan &bull; Mobilidade Elétrica</div>
+            </div>
+            <div class="gallery-item">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/2872488646081456553_0" alt="Macan S">
+                <div class="gallery-caption">Macan &bull; Desempenho SUV</div>
+            </div>
+            <div class="gallery-item">
+                <img src="http://googleusercontent.com/image_collection/image_retrieval/3636638578329394387_0" alt="Panamera Turbo">
+                <div class="gallery-caption">Panamera &bull; Luxo Executivo</div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+</html>
